@@ -24,13 +24,30 @@ validator renders the page itself and they must agree.
 It is **not a safety rating**: a scam's own website can present the scam's address as official. It answers who claims
 an address, which is what a consumer needs to stop a token or contract from borrowing a known project's name.
 
+## v1.1: review fixes
+
+The first review found that validators did not bind every value that controls a claim's lifecycle: they accepted
+different page lengths when confirming an official address, and that unverified length later decided whether an
+absence on the page ends the claim; and the model's role was not compared, although `WARNING` or `LISTING` ends a claim
+from any page of the site (a leader answering `OTHER` was always accepted). v1.1:
+
+- **The role is the validator's own**: when the address is on the page, leader and validator must give it the same
+  role. An `UNCLEAR` leader is no longer accepted by default, so it cannot hide a `WARNING`.
+- **The stored page length is checked**: a reading that confirms a claim stores the page length only if it is within a
+  quarter of every validator's own render, so later full-render tests use a length the validators agreed on.
+- **The leader applies its own facts**: its outcome and reason must be exactly what code makes of its reading, and the
+  fields stored for display are bounded.
+- The token list drops `www.` as the reader does, so one site cannot be listed twice.
+
+The v1 run is kept in [docs/REPRODUCTION-v1.md](docs/REPRODUCTION-v1.md).
+
 ## Live run
 
-Both contracts on GenLayer Studio, run on 3 December 2026 against real websites and our demo pages. Every call is in
+Both contracts on GenLayer Studio, run again for v1.1 on 13 December 2026 against real websites and our demo pages. Every call is in
 [docs/REPRODUCTION.md](docs/REPRODUCTION.md). OfficialAddress:
-[`0x2f99D1e474BFb90193eEf3e295a161dFF4382b7F`](https://explorer-studio.genlayer.com/address/0x2f99D1e474BFb90193eEf3e295a161dFF4382b7F),
+[`0x4704D6321Ae2E8aF57a2587138fA510f8a2f86bF`](https://explorer-studio.genlayer.com/address/0x4704D6321Ae2E8aF57a2587138fA510f8a2f86bF),
 OfficialTokenList:
-[`0x82478B127806f757a8FF7b08138Ed73b80FCd485`](https://explorer-studio.genlayer.com/address/0x82478B127806f757a8FF7b08138Ed73b80FCd485).
+[`0x70436867189a32afF16ae7ad9Ad7F20a48eBf598`](https://explorer-studio.genlayer.com/address/0x70436867189a32afF16ae7ad9Ad7F20a48eBf598).
 Their deployed code is identical to this repository (`node scripts/verify-code.mjs <address> [file]`).
 
 | Site, address, page | Result |
@@ -38,7 +55,7 @@ Their deployed code is identical to this repository (`node scripts/verify-code.m
 | circle.com, USDC on Ethereum, [multi-chain USDC page](https://www.circle.com/multi-chain-usdc) (shown as `0xa0...eb48`, linked to Etherscan) | **Official** |
 | circle.com, USDC's Solana mint, same page (linked to Solscan) | **Official** |
 | tether.to, USDT on Ethereum, [supported protocols](https://tether.to/en/supported-protocols/) | **Official** |
-| uniswap.org, USDC, [Uniswap's Ethereum deployments docs](https://docs.uniswap.org/contracts/v3/reference/deployments/ethereum-deployments) | Unclear (model: other); never official for Uniswap |
+| uniswap.org, USDC, [Uniswap's Ethereum deployments docs](https://docs.uniswap.org/contracts/v3/reference/deployments/ethereum-deployments) | Not official: listing (v1 read it as other, unclear); never official for Uniswap |
 | circle.com, USDT: a token borrowing Circle's name | Not official: the address is not on Circle's page |
 | circle.com, USDC, a page on tether.to | Refused: the page is not on circle.com |
 | Our demo listing page, one entry of thirteen | Not official: listing |
@@ -50,7 +67,7 @@ Their deployed code is identical to this repository (`node scripts/verify-code.m
 | Token list: remove LUMEN now | Removed |
 | LUMEN: its official page again, then a page warning about it | Official again, then **ended**: warning |
 
-`stats()` after the run: 7 claims, 11 readings; 3 official, 3 not official, 1 unclear. A first run, before link targets
+`stats()` after the run: 7 claims, 11 readings; 3 official, 4 not official, 0 unclear. A first run, before link targets
 were read, found the address on neither Circle page: circle.com writes `0xa0...eb48` and links the full address. That
 is why links count.
 
@@ -69,10 +86,21 @@ is why links count.
 
 ### How validators agree
 
-A reading is accepted when the code-decided fields match the leader's exactly (whether the page could be read, whether
-the address is on it, whether a missing address counts as a full render) and the outcome matches. A leader that is
-`UNCLEAR` is always accepted, because an unclear reading changes no claim. Page sizes and passages may differ between
-renders, so they are not compared.
+A validator accepts the leader's reading only when every input that decides what the reading does to a claim, now or
+later, is its own:
+
+- whether the page could be read, and whether the address is on it (plain code);
+- when the address is on the page, the **role** the model gives it. `OFFICIAL` confirms a claim, `WARNING` or `LISTING`
+  ends one from any page of the site, `OTHER` changes nothing. A leader that answers `OTHER` (`UNCLEAR`) is held to
+  this too, so it cannot hide a `WARNING` that every validator sees;
+- when the address is not on the page, whether the render counts as full against the stored length;
+- when the reading confirms a claim, the **page length it stores** for those later full-render tests: it must be within
+  a quarter of the validator's own render, so a leader cannot store a length that makes a later absence look partial
+  (the claim would never end) or a real render look partial (it would end too easily);
+- the leader's outcome and reason must be exactly what code makes of its own facts.
+
+Passages, titles and occurrence counts may differ between renders and decide nothing, so they are not compared; the
+ones stored are the leader's, for display.
 
 | Reading | Outcome |
 |---|---|
@@ -112,7 +140,7 @@ claim confirmed in the last seven days, and anyone can `remove` an entry whose c
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/genvm-lint check contracts/official_address.py
 .venv/bin/genvm-lint check contracts/official_token_list.py
-.venv/bin/python -m pytest tests/direct -q        # 83 tests, pages and model mocked
+.venv/bin/python -m pytest tests/direct -q        # 97 tests, pages and model mocked
 ```
 
 Deploy and run the demo against Studio:

@@ -33,9 +33,9 @@ class OfficialTokenList(gl.Contract):
         return bool(gl.get_contract_at(self.reader).view().is_official(site, address, MAX_AGE_MINUTES))
 
     def _key(self, site, address) -> str:
-        s, a = str(site or "").strip().lower(), str(address or "").strip()
+        s, a = str(site or "").strip().lower().removeprefix("www.").rstrip("."), str(address or "").strip()
         if not re.match(r"^[a-z0-9.-]{3,120}$", s):
-            raise _Err("site must be a domain name such as example.org")
+            raise _Err("site must be a domain name such as example.org (www. is dropped, as the reader does)")
         if re.match(r"^0x[0-9a-fA-F]{40}$", a):
             a = a.lower()
         elif not re.match(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$", a):

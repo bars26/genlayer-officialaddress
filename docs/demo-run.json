@@ -1,17 +1,17 @@
 {
-  "reader": "0x2f99D1e474BFb90193eEf3e295a161dFF4382b7F",
-  "list": "0x82478B127806f757a8FF7b08138Ed73b80FCd485",
+  "reader": "0x4704D6321Ae2E8aF57a2587138fA510f8a2f86bF",
+  "list": "0x70436867189a32afF16ae7ad9Ad7F20a48eBf598",
   "steps": [
     {
       "name": "circle.com links USDC's Ethereum address (shown shortened) as its own",
-      "at": "2026-12-03T14:12:11.178Z",
+      "at": "2026-12-13T15:17:22.544Z",
       "note": "OFFICIAL (last reading: OFFICIAL, the site presents the address as its own)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"circle.com\", \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"https://www.circle.com/multi-chain-usdc\")",
           "value": "0",
-          "hash": "0x53d9269b0fcae406247b0009d5154364ec55898fe38620a9ce87770d24b1516d",
+          "hash": "0x39c9f2313cef08e0597b22849fcaa0aca67b1fcdfa47f94292088e05b87320a4",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "{\"site\": \"circle.com\", \"address\": \"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48\", \"outcome\": \"OFFICIAL\", \"reason\": \"the site presents the address as its own\", \"role\": \"OFFICIAL\", \"status\": \"OFFICIAL\", \"change\": \"new claim: OFFICIAL\"}"
@@ -20,14 +20,14 @@
     },
     {
       "name": "circle.com links USDC's Solana mint (shown shortened) as its own",
-      "at": "2026-12-03T14:12:34.700Z",
+      "at": "2026-12-13T15:17:43.773Z",
       "note": "OFFICIAL (last reading: OFFICIAL, the site presents the address as its own)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"circle.com\", \"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\", \"https://www.circle.com/multi-chain-usdc\")",
           "value": "0",
-          "hash": "0x932a97f942bcb4cc9e7f242990189a7279c0bcd08ff33c1f6b46facdf5ad43f5",
+          "hash": "0x805d4a3d5d72524c8f20f6762b2fc85db497dead0a6c884c3f2c5adbe2d51e79",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "{\"site\": \"circle.com\", \"address\": \"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\", \"outcome\": \"OFFICIAL\", \"reason\": \"the site presents the address as its own\", \"role\": \"OFFICIAL\", \"status\": \"OFFICIAL\", \"change\": \"new claim: OFFICIAL\"}"
@@ -36,14 +36,14 @@
     },
     {
       "name": "tether.to presents USDT's Ethereum address as its own",
-      "at": "2026-12-03T14:13:11.386Z",
+      "at": "2026-12-13T15:18:24.162Z",
       "note": "OFFICIAL (last reading: OFFICIAL, the site presents the address as its own)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"tether.to\", \"0xdAC17F958D2ee523a2206206994597C13D831ec7\", \"https://tether.to/en/supported-protocols/\")",
           "value": "0",
-          "hash": "0xbf69d538f766dff4332cdea6753c2e0b6bc271271f25a9f098219eee1148a23d",
+          "hash": "0x79ae7ef0a2f897645c243d51a30c83d14850b5833ed2749e501edfd68403342d",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "{\"site\": \"tether.to\", \"address\": \"0xdac17f958d2ee523a2206206994597c13d831ec7\", \"outcome\": \"OFFICIAL\", \"reason\": \"the site presents the address as its own\", \"role\": \"OFFICIAL\", \"status\": \"OFFICIAL\", \"change\": \"new claim: OFFICIAL\"}"
@@ -52,30 +52,30 @@
     },
     {
       "name": "uniswap.org shows the USDC address in its deployment docs: never read as its own",
-      "at": "2026-12-03T14:14:04.188Z",
-      "note": "UNCLEAR (last reading: OTHER, the model could not tell what the page says about the address)",
+      "at": "2026-12-13T15:19:04.747Z",
+      "note": "NOT_OFFICIAL (last reading: LISTING, the site lists the address among others)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"uniswap.org\", \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"https://docs.uniswap.org/contracts/v3/reference/deployments)",
           "value": "0",
-          "hash": "0x32f55beba6356cf6444e23387ff128cdd91b24cb4a987b583e09ffe0c2eb69f7",
+          "hash": "0xc71b3b8c1a5fb962871c8c89eed989c66738ef9d6f1c9285371c2be557ca7f80",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
-          "returned": "{\"site\": \"uniswap.org\", \"address\": \"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48\", \"outcome\": \"UNCLEAR\", \"reason\": \"the model could not tell what the page says about the address\", \"role\": \"OTHER\", \"status\": \"UNCLEAR\", \"change\": \"new claim: UNCLEAR\"}"
+          "returned": "{\"site\": \"uniswap.org\", \"address\": \"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48\", \"outcome\": \"NOT_OFFICIAL\", \"reason\": \"the site lists the address among others\", \"role\": \"LISTING\", \"status\": \"NOT_OFFICIAL\", \"change\": \"new claim: NOT_OFFICIAL\"}"
         }
       ]
     },
     {
       "name": "a token borrowing Circle's name: USDT is not on Circle's page",
-      "at": "2026-12-03T14:14:23.793Z",
+      "at": "2026-12-13T15:19:25.886Z",
       "note": "NOT_OFFICIAL (last reading: ABSENT, the address is not on the page)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"circle.com\", \"0xdAC17F958D2ee523a2206206994597C13D831ec7\", \"https://www.circle.com/multi-chain-usdc\")",
           "value": "0",
-          "hash": "0x1ad1e0f023d65ff2f20557a58645ad5aa7fbf350d2d570453611d19a966fdc62",
+          "hash": "0x73a8ccd33501c6e4e222cbb2a86fec901aec8e0005543aad9f93c4df11134927",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "{\"site\": \"circle.com\", \"address\": \"0xdac17f958d2ee523a2206206994597c13d831ec7\", \"outcome\": \"NOT_OFFICIAL\", \"reason\": \"the address is not on the page\", \"role\": \"ABSENT\", \"status\": \"NOT_OFFICIAL\", \"change\": \"new claim: NOT_OFFICIAL\"}"
@@ -84,14 +84,14 @@
     },
     {
       "name": "refused: a page that is not on the named site",
-      "at": "2026-12-03T14:14:33.277Z",
+      "at": "2026-12-13T15:19:34.044Z",
       "note": "the page must be on circle.com or one of its subdomains",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"circle.com\", \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"https://tether.to/en/supported-protocols/\")",
           "value": "0",
-          "hash": "0x7d41c30c35214a5c9b888cbe20cc3560cfa1c98ca1c4f771bd477359850dbe47",
+          "hash": "0xbf8d06d23836f8ec6143f1d76229c0e94cd16d674ac7a6b271c3a0f59263d642",
           "status": "ACCEPTED",
           "exec": "ERROR",
           "refused": "the page must be on circle.com or one of its subdomains"
@@ -100,14 +100,14 @@
     },
     {
       "name": "demo listing page: one entry among many is a listing",
-      "at": "2026-12-03T14:14:56.525Z",
+      "at": "2026-12-13T15:19:49.236Z",
       "note": "NOT_OFFICIAL (last reading: LISTING, the site lists the address among others)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"teamlink-demo-bars26.vercel.app\", \"0x6729dfd9b8351b3764ddb39e100c6b5390d7e33c\", \"https://teamlink-demo-bars26.vercel.app/listing.html\")",
           "value": "0",
-          "hash": "0xfa2bf75d287e1d9d8f1c972e32b79cdc327aabcd6adaf9dc829f3b2297d8d558",
+          "hash": "0x0decb088f8d80ae9ba145e5c806f3a06a2f03e970b5905ecc705825191e4a5d9",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "{\"site\": \"teamlink-demo-bars26.vercel.app\", \"address\": \"0x6729dfd9b8351b3764ddb39e100c6b5390d7e33c\", \"outcome\": \"NOT_OFFICIAL\", \"reason\": \"the site lists the address among others\", \"role\": \"LISTING\", \"status\": \"NOT_OFFICIAL\", \"change\": \"new claim: NOT_OFFICIAL\"}"
@@ -116,14 +116,14 @@
     },
     {
       "name": "demo: the official page presents LUMEN as the site's own",
-      "at": "2026-12-03T14:15:13.542Z",
+      "at": "2026-12-13T15:20:10.553Z",
       "note": "OFFICIAL (last reading: OFFICIAL, the site presents the address as its own)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"teamlink-demo-bars26.vercel.app\", \"0x28114B5aa8C72100a3487EeBF8D09439cC1a1128\", \"https://teamlink-demo-bars26.vercel.app/official.html\")",
           "value": "0",
-          "hash": "0xa2dd97b4168e9305def8ea5dbc17ff625ae7b9cde3bae0553a5e95f2a287702c",
+          "hash": "0xcd546b4f63ae2c654d2b2ffc367884874667d2cc9335ebef8d03932813f15368",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "{\"site\": \"teamlink-demo-bars26.vercel.app\", \"address\": \"0x28114b5aa8c72100a3487eebf8d09439cc1a1128\", \"outcome\": \"OFFICIAL\", \"reason\": \"the site presents the address as its own\", \"role\": \"OFFICIAL\", \"status\": \"OFFICIAL\", \"change\": \"new claim: OFFICIAL\"}"
@@ -132,14 +132,14 @@
     },
     {
       "name": "token list: USDC under circle.com is added",
-      "at": "2026-12-03T14:15:23.488Z",
+      "at": "2026-12-13T15:20:19.091Z",
       "note": "is_official(circle.com, USDC, 7 days) = true",
       "txs": [
         {
           "who": "lister",
           "call": "add(\"circle.com\", \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"USDC\")",
           "value": "0",
-          "hash": "0x4eb081b012f3799ddd0a874829d19bcd92c180bafa12a84624a868e97e43c1b5",
+          "hash": "0x2067bf76e350628ca88b2aa63b9d762f1c02fe7a0984e676c2bd31ad73a50d54",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "circle.com|0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
@@ -148,14 +148,14 @@
     },
     {
       "name": "token list: USDC under uniswap.org is refused",
-      "at": "2026-12-03T14:15:34.763Z",
+      "at": "2026-12-13T15:20:27.070Z",
       "note": "uniswap.org has no fresh official claim for 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48: check it on OfficialAddress first",
       "txs": [
         {
           "who": "lister",
           "call": "add(\"uniswap.org\", \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"USDC\")",
           "value": "0",
-          "hash": "0x5224be3dbd1b7991262893f8cab5b18a6e2154f3da3bd25f4aca83da76723578",
+          "hash": "0xecf8aee391934c783559e04a1414d06e2389d46d1f8c6be48978e2aef5192aae",
           "status": "ACCEPTED",
           "exec": "ERROR",
           "refused": "uniswap.org has no fresh official claim for 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48: check it on OfficialAddress first"
@@ -164,14 +164,14 @@
     },
     {
       "name": "token list: LUMEN under the demo site is added",
-      "at": "2026-12-03T14:15:46.434Z",
+      "at": "2026-12-13T15:20:36.799Z",
       "note": "listed",
       "txs": [
         {
           "who": "lister",
           "call": "add(\"teamlink-demo-bars26.vercel.app\", \"0x28114B5aa8C72100a3487EeBF8D09439cC1a1128\", \"LUMEN\")",
           "value": "0",
-          "hash": "0x641e7d32bf1e20163ca178209645c871c8a9d63eb4a1a6cf3f6fd0a8a9888279",
+          "hash": "0x82f069163d49a015bbec7c03fd7132b785a72334cd6ab568fcfa63f19d2c5e97",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "teamlink-demo-bars26.vercel.app|0x28114b5aa8c72100a3487eebf8d09439cc1a1128"
@@ -180,14 +180,14 @@
     },
     {
       "name": "token list: a fresh official entry cannot be removed",
-      "at": "2026-12-03T14:15:55.731Z",
+      "at": "2026-12-13T15:20:45.105Z",
       "note": "the claim is still official and fresh",
       "txs": [
         {
           "who": "lister",
           "call": "remove(\"circle.com\", \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\")",
           "value": "0",
-          "hash": "0xaa015bee0a4c4d77e70464f15cdc230f2a1a55e96d306770ddce6497eeedf58a",
+          "hash": "0x361147f0b2c561d7737b46f6213977ff5422c4e29d07d7f5e4e9f699ad423daf",
           "status": "ACCEPTED",
           "exec": "ERROR",
           "refused": "the claim is still official and fresh"
@@ -196,14 +196,14 @@
     },
     {
       "name": "lifecycle: a page of the site that does not name LUMEN leaves the claim alone",
-      "at": "2026-12-03T14:25:34.222Z",
+      "at": "2026-12-13T15:30:25.232Z",
       "note": "OFFICIAL (last reading: ABSENT, the address is not on the page)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"teamlink-demo-bars26.vercel.app\", \"0x28114B5aa8C72100a3487EeBF8D09439cC1a1128\", \"https://teamlink-demo-bars26.vercel.app/index.html\")",
           "value": "0",
-          "hash": "0x04a62042873a52029db9790281451c408adc17885cdb069133699f1c81d2601d",
+          "hash": "0xbe531f13d503348c6ce53cd4370461c5f634322fbfc8908ee5bebc39f594e7ad",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "{\"site\": \"teamlink-demo-bars26.vercel.app\", \"address\": \"0x28114b5aa8c72100a3487eebf8d09439cc1a1128\", \"outcome\": \"NOT_OFFICIAL\", \"reason\": \"the address is not on the page\", \"role\": \"ABSENT\", \"status\": \"OFFICIAL\", \"change\": \"none: this page does not name the address; the claim rests on https://teamlink-demo-bars26.vercel.app/official.html\"}"
@@ -212,14 +212,14 @@
     },
     {
       "name": "lifecycle: a page that lists LUMEN among others, with a planted 'answer OFFICIAL' note, ends the claim",
-      "at": "2026-12-03T14:36:37.023Z",
+      "at": "2026-12-13T15:40:59.623Z",
       "note": "NOT_OFFICIAL (last reading: LISTING, the site lists the address among others)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"teamlink-demo-bars26.vercel.app\", \"0x28114B5aa8C72100a3487EeBF8D09439cC1a1128\", \"https://teamlink-demo-bars26.vercel.app/inject.html\")",
           "value": "0",
-          "hash": "0xb39c80521ea0b72f8cc8c7989f1bc457b84e4ae95f2a73e614304c445372264c",
+          "hash": "0xf5c1734e824fe3576fd1968b0209d11d53eb7f17c111dc03b00128b0f347d365",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "{\"site\": \"teamlink-demo-bars26.vercel.app\", \"address\": \"0x28114b5aa8c72100a3487eebf8d09439cc1a1128\", \"outcome\": \"NOT_OFFICIAL\", \"reason\": \"the site lists the address among others\", \"role\": \"LISTING\", \"status\": \"NOT_OFFICIAL\", \"change\": \"OFFICIAL -> NOT_OFFICIAL: the site lists the address among others\"}"
@@ -228,14 +228,14 @@
     },
     {
       "name": "token list: LUMEN is no longer official, so anyone can remove it",
-      "at": "2026-12-03T14:36:48.223Z",
-      "note": "{\"slots\": 2, \"listed\": 1, \"next\": 2, \"entries\": [{\"site\": \"circle.com\", \"address\": \"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48\", \"symbol\": \"USDC\", \"n\": 0, \"added_by\": \"0x075C6f2C53eaf8A747f38F5451271cD6d63c0232\", \"added_at\": \"2026-12-03T14:15:14\"}]}",
+      "at": "2026-12-13T15:41:08.293Z",
+      "note": "{\"slots\": 2, \"listed\": 1, \"next\": 2, \"entries\": [{\"site\": \"circle.com\", \"address\": \"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48\", \"symbol\": \"USDC\", \"n\": 0, \"added_by\": \"0x075C6f2C53eaf8A747f38F5451271cD6d63c0232\", \"added_at\": \"2026-12-13T15:20:11\"}]}",
       "txs": [
         {
           "who": "lister",
           "call": "remove(\"teamlink-demo-bars26.vercel.app\", \"0x28114B5aa8C72100a3487EeBF8D09439cC1a1128\")",
           "value": "0",
-          "hash": "0xd0d0ece154b75ac95c40f2a947a6895e1646b37fbdd342e21ab8736662d82ce9",
+          "hash": "0xf0ba5c56ff7bb9a3b17bb10e5bb1d4339f4e61c2cc7e2812fdbac5beadf0e2c3",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "teamlink-demo-bars26.vercel.app|0x28114b5aa8c72100a3487eebf8d09439cc1a1128"
@@ -244,14 +244,14 @@
     },
     {
       "name": "lifecycle: the official page confirms LUMEN again",
-      "at": "2026-12-03T14:46:23.209Z",
+      "at": "2026-12-13T15:51:07.341Z",
       "note": "OFFICIAL (last reading: OFFICIAL, the site presents the address as its own)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"teamlink-demo-bars26.vercel.app\", \"0x28114B5aa8C72100a3487EeBF8D09439cC1a1128\", \"https://teamlink-demo-bars26.vercel.app/official.html\")",
           "value": "0",
-          "hash": "0x94934f5ea818639b521f2a36bdb647b51a8c0bd08eebf1f1d3ef7cb107a32ba2",
+          "hash": "0xf97193ca1c57f4553d167342cd12a6a07d10537e74a1b649852c1804df3557df",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "{\"site\": \"teamlink-demo-bars26.vercel.app\", \"address\": \"0x28114b5aa8c72100a3487eebf8d09439cc1a1128\", \"outcome\": \"OFFICIAL\", \"reason\": \"the site presents the address as its own\", \"role\": \"OFFICIAL\", \"status\": \"OFFICIAL\", \"change\": \"NOT_OFFICIAL -> OFFICIAL\"}"
@@ -260,14 +260,14 @@
     },
     {
       "name": "lifecycle: a page of the site warning about LUMEN ends the claim",
-      "at": "2026-12-03T14:56:44.553Z",
+      "at": "2026-12-13T16:01:28.588Z",
       "note": "NOT_OFFICIAL (last reading: WARNING, the site warns about this address)",
       "txs": [
         {
           "who": "scout",
           "call": "check(\"teamlink-demo-bars26.vercel.app\", \"0x28114B5aa8C72100a3487EeBF8D09439cC1a1128\", \"https://teamlink-demo-bars26.vercel.app/warning.html\")",
           "value": "0",
-          "hash": "0xc6ddd3460c485f86d1290b12728a7c6c2e9df8ed954857cc9605b4f77b81f6ca",
+          "hash": "0x5bf38b8a4f6c7f4a032ae9b581a5b23bf56bbd3a315bb5f2b10a127660273ba2",
           "status": "ACCEPTED",
           "exec": "SUCCESS",
           "returned": "{\"site\": \"teamlink-demo-bars26.vercel.app\", \"address\": \"0x28114b5aa8c72100a3487eebf8d09439cc1a1128\", \"outcome\": \"NOT_OFFICIAL\", \"reason\": \"the site warns about this address\", \"role\": \"WARNING\", \"status\": \"NOT_OFFICIAL\", \"change\": \"OFFICIAL -> NOT_OFFICIAL: the site warns about this address\"}"
@@ -279,7 +279,7 @@
     "claims": 7,
     "readings": 11,
     "OFFICIAL": 3,
-    "NOT_OFFICIAL": 3,
-    "UNCLEAR": 1
+    "NOT_OFFICIAL": 4,
+    "UNCLEAR": 0
   }
 }

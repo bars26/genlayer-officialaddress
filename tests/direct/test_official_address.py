@@ -126,7 +126,9 @@ def test_one_role_word_or_other(pure, answer, role):
 
 
 def reading(**kw):
-    base = {"state": "ok", "count": 1, "text_chars": 1000, "role": "OFFICIAL", "title": "", "quote": "", "evidence": ""}
+    base = {"state": "ok", "count": 1, "text_chars": 1000, "role": "OFFICIAL", "title": "", "quote": "", "evidence": "ab" * 32}
+    if kw.get("count") == 0:
+        base["evidence"] = ""
     return {**base, **kw}
 
 
@@ -148,7 +150,7 @@ def test_validators_agree_on_code_facts_and_outcome(pure):
     assert agree(leader, s(reading(text_chars=900, quote="other render")), 0)
     assert not agree(leader, s(reading(role="LISTING")), 0)
     assert not agree(leader, s(reading(count=0, role="ABSENT")), 0)
-    assert agree(s(reading(role="OTHER")), s(reading(role="WARNING")), 0)  # an UNCLEAR leader changes nothing
+    assert not agree(s(reading(role="OTHER")), s(reading(role="WARNING")), 0)  # an UNCLEAR leader cannot hide a WARNING
     absent = s(reading(count=0, role="ABSENT", text_chars=600))
     assert agree(absent, s(reading(count=0, role="ABSENT", text_chars=700)), 1000)
     assert not agree(absent, s(reading(count=0, role="ABSENT", text_chars=400)), 1000)  # full render vs partial
@@ -418,3 +420,89 @@ def test_the_list_validates_its_inputs(lst, direct_vm, site, address, symbol, wh
     fake.official.add((SITE, EVM_KEY))
     with direct_vm.expect_revert(why):
         c.add(site, address, symbol)
+
+
+# --- review fix: validators bind every input of the claim's lifecycle ---------------------------------------------
+
+
+@pytest.mark.parametrize("leader_role, my_role", [
+    ("OTHER", "WARNING"), ("OTHER", "LISTING"), ("OTHER", "OFFICIAL"),  # an UNCLEAR leader hides nothing
+    ("WARNING", "LISTING"), ("LISTING", "WARNING"),  # same outcome, but the reason recorded must be the agreed one
+    ("OFFICIAL", "OTHER"), ("WARNING", "OTHER"),  # a firm leader needs the same firm role
+])
+def test_the_role_must_be_the_validators_own(pure, leader_role, my_role):
+    s = pure["summary"]
+    assert not pure["agree"](s(reading(role=leader_role)), s(reading(role=my_role)), 0)
+    assert pure["agree"](s(reading(role=leader_role)), s(reading(role=leader_role)), 0)
+
+
+def test_the_length_an_official_reading_stores_must_match_the_validators_render(pure):
+    s, agree = pure["summary"], pure["agree"]
+    assert agree(s(reading(text_chars=1000)), s(reading(text_chars=800)), 0)
+    assert agree(s(reading(text_chars=1000)), s(reading(text_chars=1300)), 0)
+    assert not agree(s(reading(text_chars=5000)), s(reading(text_chars=1000)), 0)  # inflated: would block revocation
+    assert not agree(s(reading(text_chars=300)), s(reading(text_chars=1000)), 0)  # deflated: partial renders would end it
+    # a reading that does not confirm stores no length, so its length is only judged against the stored one
+    assert agree(s(reading(role="OTHER", text_chars=5000)), s(reading(role="OTHER", text_chars=1000)), 0)
+
+
+def test_a_leader_must_apply_what_its_own_facts_say(pure):
+    s, agree = pure["summary"], pure["agree"]
+    mine = s(reading(role="WARNING"))
+    assert not agree(s(reading(role="WARNING")) | {"outcome": "UNCLEAR"}, mine, 0)
+    assert not agree(s(reading(role="WARNING")) | {"reason": "the site presents the address as its own"}, mine, 0)
+    assert not agree(s(reading(role="MAYBE")) | {"outcome": "UNCLEAR"}, s(reading(role="OTHER")), 0)
+    assert not agree(s(reading(count=0, role="OFFICIAL")), s(reading(count=0, role="ABSENT")), 0)
+    assert not agree(s(reading()) | {"found": False}, s(reading()), 0)
+    assert not agree({"state": "ok"}, s(reading()), 0)
+
+
+def test_failures_must_be_the_same_failure(pure):
+    s, agree = pure["summary"], pure["agree"]
+    down = s(reading(state="page_unreachable", count=0, role="", text_chars=0))
+    assert agree(down, down, 0)
+    assert not agree(down, s(reading()), 0)
+    assert not agree(s(reading()), down, 0)
+
+
+def test_validators_refuse_an_unclear_leader_that_hides_a_warning(r, direct_vm):
+    r.check()
+    at(direct_vm, LATER)
+    out = r.check(url=OTHER_PAGE, answer="OTHER")
+    assert out["status"] == "OFFICIAL" and out["change"] == "none: the reading was unclear"
+    serve(direct_vm, answer="WARNING")
+    assert direct_vm.run_validator() is False
+    serve(direct_vm, answer="OTHER")
+    assert direct_vm.run_validator() is True
+
+
+def test_validators_refuse_a_stored_length_their_render_does_not_have(r, direct_vm):
+    """A leader that rendered an inflated page would store a baseline under which a later absence looks partial."""
+    big = page(f"<p>The only official LUMEN contract is <code>{EVM}</code>.</p>" + "<p>" + "padding " * 2000 + "</p>")
+    assert r.check(html=big)["status"] == "OFFICIAL"
+    serve(direct_vm)  # the validator's render of the page is the ordinary one
+    assert direct_vm.run_validator() is False
+    serve(direct_vm, html=big)
+    assert direct_vm.run_validator() is True
+
+
+def test_what_a_leader_stores_for_display_is_bounded(pure):
+    s, agree = pure["summary"], pure["agree"]
+    mine = s(reading())
+    good = s(reading(quote="Contract: 0x…", evidence="ab" * 32))
+    assert agree(good, mine, 0)
+    assert not agree(good | {"quote": "x" * 5000}, mine, 0)
+    assert not agree(good | {"title": "t" * 500}, mine, 0)
+    assert not agree(good | {"evidence": ""}, mine, 0)  # found, so the passages it showed have a hash
+    absent = s(reading(count=0, role="ABSENT"))
+    assert agree(absent, absent, 0)
+    assert not agree(absent | {"quote": "invented"}, absent, 0)
+
+
+def test_the_list_treats_www_as_the_site_itself(lst, direct_vm):
+    """The reader drops www., so the list does too: one site cannot be listed twice under two spellings."""
+    c, fake = lst
+    fake.official.add((SITE, EVM_KEY))
+    assert c.add("WWW." + SITE.upper(), EVM, "LUMEN") == f"{SITE}|{EVM_KEY}"
+    with direct_vm.expect_revert("already listed"):
+        c.add(SITE, EVM, "LUMEN")

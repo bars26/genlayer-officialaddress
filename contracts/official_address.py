@@ -7,7 +7,9 @@ GenLayer validators to read one page of that website and records whether the pag
 own official address, so that other contracts can ask is_official(site, address, max_age_minutes).
 
 Code decides everything it can, and validators must agree on it exactly: that the page is on the named site, whether
-the address is on the page (as text or as a link target), how many times, and whether the page rendered fully. A model
+the address is on the page (as text or as a link target), and whether the page rendered fully. They must also agree on
+everything else that decides what a reading does to a claim, now or later: the model's role word, and the page length
+a confirming reading stores for later full-render tests (within a quarter of each validator's own render). A model
 answers one question, only when the address is there, about the passages around it: does the site present it as its
 own (OFFICIAL), warn about it (WARNING), list it among others (LISTING), or something else (OTHER)? The model never sees
 the rest of the page.
@@ -41,6 +43,7 @@ _MAX_URL = 400
 _MAX_SITE = 120
 _PASSAGES, _SIDE = 3, 400  # passages around the address the model sees, and characters on each side
 _FULL_PAGE = 2  # a reading that drops a claim because the address is gone must render at least 1/2 of the text it had
+_SAME_PAGE = 4  # the page length an OFFICIAL reading stores must be within 1/4 of every validator's own render
 _GAP_MINUTES = 10  # one reading per site and address per ten minutes
 _LIST_MAX = 25
 
@@ -192,27 +195,62 @@ def summary(r: dict) -> dict:
     return {**r, "outcome": o, "reason": reason, "found": r["count"] > 0}
 
 
-# Fields code decides: validators must match the leader on every one of them.
-_FIRM = ("state", "found")
-
-
 def full(text_chars: int, baseline: int) -> bool:
     """A render counts as full if it has at least half the text the page had when it last presented the address."""
     return not baseline or text_chars * _FULL_PAGE >= baseline
 
 
+def near_length(a: int, b: int) -> bool:
+    """Two renders of one page are about as long: within a quarter of the longer one."""
+    return abs(a - b) * _SAME_PAGE <= max(a, b)
+
+
+def well_formed(r: dict) -> bool:
+    """A leader's reading must carry every field the contract uses, and its outcome and reason must be exactly what
+    code makes of its own facts: a leader cannot report one role and apply another outcome."""
+    if r.get("state") not in ("ok", "page_unreachable") or not isinstance(r.get("count"), int) or r["count"] < 0:
+        return False
+    if not isinstance(r.get("text_chars"), int) or r["text_chars"] < 0 or r.get("found") != (r["count"] > 0):
+        return False
+    if r["state"] == "ok" and r.get("role") not in (ROLES if r["found"] else ("ABSENT",)):
+        return False
+    shown = (r.get("title"), r.get("quote"), r.get("evidence"))  # stored for display: bounded, and present only if found
+    if not all(isinstance(x, str) for x in shown) or len(shown[0]) > 200 or len(shown[1]) > 2 * _SIDE + 44:
+        return False
+    if r["found"] != bool(re.fullmatch(r"[0-9a-f]{64}", shown[2])) or (not r["found"] and shown[1]):
+        return False
+    return (r.get("outcome"), r.get("reason")) == outcome(r)
+
+
 def agree(leader: dict, mine: dict, baseline: int) -> bool:
-    """A validator accepts the leader's reading when the code-decided fields match (whether the page was read, whether
-    the address is on it, whether a missing address counts as a full render) and the outcome matches. A leader that
-    is UNCLEAR is always accepted: an unclear reading changes no claim. Page sizes and passages may differ between renders, so they are not
-    compared."""
-    if leader.get("outcome") == UNCLEAR:
+    """Does a validator accept the leader's reading? Every input that decides what the reading does to a claim, now
+    or later, must be the validator's own:
+
+    - whether the page was read, and whether the address is on it (code);
+    - when it is on the page, the role the model gives it: OFFICIAL confirms a claim, WARNING or LISTING ends one from
+      any page of the site, OTHER changes nothing. An UNCLEAR leader is held to this too, so it cannot hide a WARNING;
+    - when it is not on the page, whether the render counts as full against the stored length (only a full render of
+      the official page ends a claim);
+    - when the reading confirms a claim, the page length it stores for that future test, within a quarter of the
+      validator's own render (renders of one page differ a little, never by that much).
+
+    Passages, titles and counts may differ between renders and decide nothing, so they are not compared."""
+    if not well_formed(leader):
+        return False
+    if leader["state"] != mine["state"]:
+        return False
+    if leader["state"] != "ok":
         return True
-    if any(leader.get(k) != mine.get(k) for k in _FIRM):
+    if leader["found"] != mine["found"]:
         return False
-    if not leader["found"] and full(int(leader["text_chars"]), baseline) != full(int(mine["text_chars"]), baseline):
+    if leader["found"]:
+        if leader["role"] != mine["role"]:
+            return False
+    elif full(leader["text_chars"], baseline) != full(mine["text_chars"], baseline):
         return False
-    return leader["outcome"] == mine["outcome"] or leader["outcome"] == UNCLEAR
+    if leader["outcome"] == OFFICIAL and not near_length(leader["text_chars"], mine["text_chars"]):
+        return False
+    return True
 
 
 # --- storage -----------------------------------------------------------------------------------------------------
