@@ -437,13 +437,28 @@ def test_the_role_must_be_the_validators_own(pure, leader_role, my_role):
 
 
 def test_the_length_an_official_reading_stores_must_match_the_validators_render(pure):
-    s, agree = pure["summary"], pure["agree"]
-    assert agree(s(reading(text_chars=1000)), s(reading(text_chars=800)), 0)
-    assert agree(s(reading(text_chars=1000)), s(reading(text_chars=1300)), 0)
+    s, agree, band = pure["summary"], pure["agree"], pure["band"]
+    assert [band(n) for n in (0, 1, 63, 64, 100, 127, 128, 1000)] == [0, 1, 32, 64, 64, 64, 128, 512]
+    assert agree(s(reading(text_chars=1000)), s(reading(text_chars=800)), 0)  # both in the 512 band
+    assert not agree(s(reading(text_chars=1000)), s(reading(text_chars=1100)), 0)  # 512 vs 1024: nothing stored
     assert not agree(s(reading(text_chars=5000)), s(reading(text_chars=1000)), 0)  # inflated: would block revocation
     assert not agree(s(reading(text_chars=300)), s(reading(text_chars=1000)), 0)  # deflated: partial renders would end it
     # a reading that does not confirm stores no length, so its length is only judged against the stored one
     assert agree(s(reading(role="OTHER", text_chars=5000)), s(reading(role="OTHER", text_chars=1000)), 0)
+
+
+def test_v11_review_the_leader_cannot_choose_the_stored_length(pure):
+    """The v1.1 review: a validator rendering 100 characters accepted OFFICIAL with length 75 or 125; a later
+    50-character render without the address then revoked the first claim but kept the second. Now a validator accepts
+    only its own band, so whatever the leader reports, the same value is stored and the later render decides alike."""
+    s, agree, band, full = pure["summary"], pure["agree"], pure["band"], pure["full"]
+    mine = s(reading(text_chars=100))
+    assert not agree(s(reading(text_chars=125 + 3)), mine, 0)  # band 128: refused
+    assert agree(s(reading(text_chars=75)), mine, 0) and agree(s(reading(text_chars=125)), mine, 0)  # both band 64
+    stored = {band(n) for n in range(1, 400) if agree(s(reading(text_chars=n)), mine, 0)}
+    assert stored == {64}  # 75 and 125 now store the same value: the leader's choice changes nothing
+    later_mine, later_leader = s(reading(count=0, role="ABSENT", text_chars=50)), s(reading(count=0, role="ABSENT", text_chars=50))
+    assert full(50, 64) and agree(later_leader, later_mine, 64)
 
 
 def test_a_leader_must_apply_what_its_own_facts_say(pure):
@@ -506,3 +521,11 @@ def test_the_list_treats_www_as_the_site_itself(lst, direct_vm):
     assert c.add("WWW." + SITE.upper(), EVM, "LUMEN") == f"{SITE}|{EVM_KEY}"
     with direct_vm.expect_revert("already listed"):
         c.add(SITE, EVM, "LUMEN")
+
+
+def test_a_confirmed_claim_stores_the_band_of_its_page_length(r, direct_vm):
+    r.check()  # the official page renders 573 characters
+    assert r.claim()["text_chars"] == 512
+    at(direct_vm, LATER)
+    out = r.check(html=NO_ADDRESS)  # 480 characters without the address: a full render against band 512
+    assert out["status"] == "NOT_OFFICIAL"

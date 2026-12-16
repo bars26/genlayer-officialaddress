@@ -97,6 +97,17 @@ await step("demo listing page: one entry among many is a listing", () => check(D
 await step("demo: the official page presents LUMEN as the site's own", () => check(DEMO, LUMEN, `${D}/official.html`));
 
 // --- the example consumer ----------------------------------------------------------------------------------------
+await step("v1.2: a confirming reading stores the band of its page length, the same for every validator", async () => {
+  setContract(READER);
+  const out = {};
+  for (const [site, address] of [[CIRCLE, USDC], ["tether.to", USDT], [DEMO, LUMEN]]) {
+    const c = JSON.parse(await read(scout, "get_claim", [site, address]));
+    const rs = JSON.parse(await read(scout, "list_readings", [site, address, 0, 25]));
+    const last = (Array.isArray(rs) ? rs : rs.readings || rs.items || []).find((r) => r.outcome === "OFFICIAL"); // newest first
+    out[`${site} ${address.slice(0, 8)}`] = { rendered: last?.text_chars, stored_band: c.text_chars };
+  }
+  return out;
+});
 await step("token list: USDC under circle.com is added", async () => {
   await list("add", [CIRCLE, USDC, "USDC"]);
   return `is_official(circle.com, USDC, 7 days) = ${await official(CIRCLE, USDC)}`;

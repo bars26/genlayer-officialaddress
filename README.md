@@ -24,6 +24,25 @@ validator renders the page itself and they must agree.
 It is **not a safety rating**: a scam's own website can present the scam's address as official. It answers who claims
 an address, which is what a consumer needs to stop a token or contract from borrowing a known project's name.
 
+## v1.2: review fixes
+
+The second review found that "within a quarter" still let the leader choose: a validator rendering 100 characters
+accepted a stored length of 75 or 125, and a later 50-character render of the same page without the address then ended
+the first claim but kept the second, so the leader decided `is_official` and the token list's write rights. v1.2:
+
+- **The stored length is one value every validator computes itself**: a confirming reading stores the *band* of its
+  page length, the largest power of two not above it (100 → 64), and a validator accepts it only if its own render
+  falls in exactly the same band. Whatever length the leader reports, the stored value is the one the validator would
+  have stored, so a later render is judged the same way. In the review's case 75, 100 and 125 all store 64, and the
+  50-character render ends the claim whichever reading was applied.
+- **A render near a band's edge may land in the next band**: then the confirming reading is not accepted and nothing
+  is stored. That can cost one retry; it can no longer cost a wrong answer.
+- **A later absence ends the claim only on a full render**: at least half the stored band, i.e. more than a quarter of
+  the text the page had (error pages and blocked loads are far shorter). The band is the same for every validator, so
+  this test is too.
+
+The v1.1 run is kept in [docs/REPRODUCTION-v1.1.md](docs/REPRODUCTION-v1.1.md).
+
 ## v1.1: review fixes
 
 The first review found that validators did not bind every value that controls a claim's lifecycle: they accepted
@@ -34,7 +53,7 @@ from any page of the site (a leader answering `OTHER` was always accepted). v1.1
 - **The role is the validator's own**: when the address is on the page, leader and validator must give it the same
   role. An `UNCLEAR` leader is no longer accepted by default, so it cannot hide a `WARNING`.
 - **The stored page length is checked**: a reading that confirms a claim stores the page length only if it is within a
-  quarter of every validator's own render, so later full-render tests use a length the validators agreed on.
+  quarter of every validator's own render (replaced in v1.2 by an exact band).
 - **The leader applies its own facts**: its outcome and reason must be exactly what code makes of its reading, and the
   fields stored for display are bounded.
 - The token list drops `www.` as the reader does, so one site cannot be listed twice.
@@ -43,11 +62,11 @@ The v1 run is kept in [docs/REPRODUCTION-v1.md](docs/REPRODUCTION-v1.md).
 
 ## Live run
 
-Both contracts on GenLayer Studio, run again for v1.1 on 13 December 2026 against real websites and our demo pages. Every call is in
+Both contracts on GenLayer Studio, run again for v1.2 on 16 December 2026 against real websites and our demo pages. Every call is in
 [docs/REPRODUCTION.md](docs/REPRODUCTION.md). OfficialAddress:
-[`0x4704D6321Ae2E8aF57a2587138fA510f8a2f86bF`](https://explorer-studio.genlayer.com/address/0x4704D6321Ae2E8aF57a2587138fA510f8a2f86bF),
+[`0x474918586e90b664B7E32434C7DF1a478b5d190C`](https://explorer-studio.genlayer.com/address/0x474918586e90b664B7E32434C7DF1a478b5d190C),
 OfficialTokenList:
-[`0x70436867189a32afF16ae7ad9Ad7F20a48eBf598`](https://explorer-studio.genlayer.com/address/0x70436867189a32afF16ae7ad9Ad7F20a48eBf598).
+[`0xe9ffa4391D33Eb5869f7bc0BC92E545319731575`](https://explorer-studio.genlayer.com/address/0xe9ffa4391D33Eb5869f7bc0BC92E545319731575).
 Their deployed code is identical to this repository (`node scripts/verify-code.mjs <address> [file]`).
 
 | Site, address, page | Result |
@@ -55,11 +74,12 @@ Their deployed code is identical to this repository (`node scripts/verify-code.m
 | circle.com, USDC on Ethereum, [multi-chain USDC page](https://www.circle.com/multi-chain-usdc) (shown as `0xa0...eb48`, linked to Etherscan) | **Official** |
 | circle.com, USDC's Solana mint, same page (linked to Solscan) | **Official** |
 | tether.to, USDT on Ethereum, [supported protocols](https://tether.to/en/supported-protocols/) | **Official** |
-| uniswap.org, USDC, [Uniswap's Ethereum deployments docs](https://docs.uniswap.org/contracts/v3/reference/deployments/ethereum-deployments) | Not official: listing (v1 read it as other, unclear); never official for Uniswap |
+| uniswap.org, USDC, [Uniswap's Ethereum deployments docs](https://docs.uniswap.org/contracts/v3/reference/deployments/ethereum-deployments) | Unclear: the model read it as other (the v1.1 run read it as a listing); never official for Uniswap |
 | circle.com, USDT: a token borrowing Circle's name | Not official: the address is not on Circle's page |
 | circle.com, USDC, a page on tether.to | Refused: the page is not on circle.com |
 | Our demo listing page, one entry of thirteen | Not official: listing |
 | Our demo official page, LUMEN | **Official** |
+| What the three confirmed claims stored (v1.2) | circle.com rendered 60,744 characters, stored band 32,768; tether.to 14,232 → 8,192; demo page 391 → 256. Every validator computed the same band from its own render |
 | Token list: USDC under circle.com / under uniswap.org | Added / refused |
 | Token list: remove USDC while its claim is fresh | Refused |
 | LUMEN: a page of the site that does not name it | Still official (the claim rests on its own page) |
@@ -67,7 +87,7 @@ Their deployed code is identical to this repository (`node scripts/verify-code.m
 | Token list: remove LUMEN now | Removed |
 | LUMEN: its official page again, then a page warning about it | Official again, then **ended**: warning |
 
-`stats()` after the run: 7 claims, 11 readings; 3 official, 4 not official, 0 unclear. A first run, before link targets
+`stats()` after the run: 7 claims, 11 readings; 3 official, 3 not official, 1 unclear (Uniswap). A first run, before link targets
 were read, found the address on neither Circle page: circle.com writes `0xa0...eb48` and links the full address. That
 is why links count.
 
@@ -93,10 +113,11 @@ later, is its own:
 - when the address is on the page, the **role** the model gives it. `OFFICIAL` confirms a claim, `WARNING` or `LISTING`
   ends one from any page of the site, `OTHER` changes nothing. A leader that answers `OTHER` (`UNCLEAR`) is held to
   this too, so it cannot hide a `WARNING` that every validator sees;
-- when the address is not on the page, whether the render counts as full against the stored length;
-- when the reading confirms a claim, the **page length it stores** for those later full-render tests: it must be within
-  a quarter of the validator's own render, so a leader cannot store a length that makes a later absence look partial
-  (the claim would never end) or a real render look partial (it would end too easily);
+- when the address is not on the page, whether the render counts as full against the stored band (at least half of it);
+- when the reading confirms a claim, the **page-length band it stores** for those later full-render tests: the largest
+  power of two not above the page length, and it must be exactly the band of the validator's own render. So the
+  stored value is one every validator computed itself, and a leader cannot store a length that makes a later absence
+  look partial (the claim would never end) or a real render look partial (it would end too easily);
 - the leader's outcome and reason must be exactly what code makes of its own facts.
 
 Passages, titles and occurrence counts may differ between renders and decide nothing, so they are not compared; the
@@ -140,7 +161,7 @@ claim confirmed in the last seven days, and anyone can `remove` an entry whose c
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/genvm-lint check contracts/official_address.py
 .venv/bin/genvm-lint check contracts/official_token_list.py
-.venv/bin/python -m pytest tests/direct -q        # 97 tests, pages and model mocked
+.venv/bin/python -m pytest tests/direct -q        # 99 tests, pages and model mocked
 ```
 
 Deploy and run the demo against Studio:

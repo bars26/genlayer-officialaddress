@@ -9,7 +9,8 @@ own official address, so that other contracts can ask is_official(site, address,
 Code decides everything it can, and validators must agree on it exactly: that the page is on the named site, whether
 the address is on the page (as text or as a link target), and whether the page rendered fully. They must also agree on
 everything else that decides what a reading does to a claim, now or later: the model's role word, and the page length
-a confirming reading stores for later full-render tests (within a quarter of each validator's own render). A model
+band a confirming reading stores for later full-render tests (the same power-of-two band as each validator's own
+render, so the stored value is one every validator computed itself). A model
 answers one question, only when the address is there, about the passages around it: does the site present it as its
 own (OFFICIAL), warn about it (WARNING), list it among others (LISTING), or something else (OTHER)? The model never sees
 the rest of the page.
@@ -42,8 +43,11 @@ ROLES = ("OFFICIAL", "WARNING", "LISTING", "OTHER")
 _MAX_URL = 400
 _MAX_SITE = 120
 _PASSAGES, _SIDE = 3, 400  # passages around the address the model sees, and characters on each side
-_FULL_PAGE = 2  # a reading that drops a claim because the address is gone must render at least 1/2 of the text it had
-_SAME_PAGE = 4  # the page length an OFFICIAL reading stores must be within 1/4 of every validator's own render
+# A confirming reading stores the band of its page length: the largest power of two not above it. Every validator must
+# get the same band from its own render, so the leader cannot pick the stored value. A reading that drops a claim
+# because the address is gone must render at least half of that band (more than a quarter of the text the page had;
+# error pages and blocked loads are far shorter).
+_FULL_PAGE = 2
 _GAP_MINUTES = 10  # one reading per site and address per ten minutes
 _LIST_MAX = 25
 
@@ -195,14 +199,15 @@ def summary(r: dict) -> dict:
     return {**r, "outcome": o, "reason": reason, "found": r["count"] > 0}
 
 
+def band(text_chars: int) -> int:
+    """The page-length band a confirming reading stores: the largest power of two not above the length (0 for 0)."""
+    return 1 << (text_chars.bit_length() - 1) if text_chars > 0 else 0
+
+
 def full(text_chars: int, baseline: int) -> bool:
-    """A render counts as full if it has at least half the text the page had when it last presented the address."""
+    """A render counts as full if it has at least half the stored band: more than a quarter of the text the page had
+    when it last presented the address. The band is the same for every validator, so this test is too."""
     return not baseline or text_chars * _FULL_PAGE >= baseline
-
-
-def near_length(a: int, b: int) -> bool:
-    """Two renders of one page are about as long: within a quarter of the longer one."""
-    return abs(a - b) * _SAME_PAGE <= max(a, b)
 
 
 def well_formed(r: dict) -> bool:
@@ -231,8 +236,9 @@ def agree(leader: dict, mine: dict, baseline: int) -> bool:
       any page of the site, OTHER changes nothing. An UNCLEAR leader is held to this too, so it cannot hide a WARNING;
     - when it is not on the page, whether the render counts as full against the stored length (only a full render of
       the official page ends a claim);
-    - when the reading confirms a claim, the page length it stores for that future test, within a quarter of the
-      validator's own render (renders of one page differ a little, never by that much).
+    - when the reading confirms a claim, the page-length band it stores for that future test: exactly the band of the
+      validator's own render. A render near a band's edge may land in the next band; then the reading is not
+      accepted and nothing is stored, which is safer than storing a length the leader chose.
 
     Passages, titles and counts may differ between renders and decide nothing, so they are not compared."""
     if not well_formed(leader):
@@ -248,7 +254,7 @@ def agree(leader: dict, mine: dict, baseline: int) -> bool:
             return False
     elif full(leader["text_chars"], baseline) != full(mine["text_chars"], baseline):
         return False
-    if leader["outcome"] == OFFICIAL and not near_length(leader["text_chars"], mine["text_chars"]):
+    if leader["outcome"] == OFFICIAL and band(leader["text_chars"]) != band(mine["text_chars"]):
         return False
     return True
 
@@ -270,7 +276,7 @@ class Claim:
     title: str
     quote: str
     evidence: str  # sha256 of the passages the model was shown at the last reading that found the address
-    text_chars: u256  # of the official page when it last presented the address
+    text_chars: u256  # band of the official page's length when it last presented the address
     checked_at: str
     confirmed_at: str  # last reading that found it OFFICIAL
     n_readings: u256
@@ -390,7 +396,7 @@ class OfficialAddress(gl.Contract):
         if r["found"]:
             c.title, c.quote, c.evidence = r["title"], r["quote"], r["evidence"]
         if r["outcome"] == OFFICIAL:
-            c.official_page, c.confirmed_at, c.text_chars = url, now, u256(int(r["text_chars"]))
+            c.official_page, c.confirmed_at, c.text_chars = url, now, u256(band(int(r["text_chars"])))
         self.readings[f"{ck}/{int(c.n_readings)}"] = json.dumps({
             "n": int(c.n_readings), "at": now, "by": gl.message.sender_address.as_hex, "page_url": url,
             "outcome": r["outcome"], "reason": r["reason"], "role": r["role"], "count": r["count"],
